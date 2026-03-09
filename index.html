@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Application</title>
+
+<style>
+body{
+font-family: Arial;
+background: linear-gradient(135deg,#0b5e96,#128b8b);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.quiz-box{
+background:rgb(163, 97, 238);
+padding:25px;
+width:420px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2{
+margin-bottom:10px;
+}
+
+.progress-bar{
+height:10px;
+background:#ddd;
+border-radius:10px;
+overflow:hidden;
+margin-bottom:15px;
+}
+
+.progress{
+height:100%;
+width:0%;
+background:#7db5e6;
+transition:0.3s;
+}
+
+.option{
+display:block;
+padding:10px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:8px;
+cursor:pointer;
+}
+
+.option:hover{
+background:#f2f2f2;
+}
+
+.correct{
+background:#b8f5c5;
+border-color:#28a745;
+}
+
+.incorrect{
+background:#f7b6b6;
+border-color:#dc3545;
+}
+
+button{
+margin-top:10px;
+padding:10px;
+width:100%;
+border:none;
+border-radius:8px;
+background:#e78953;
+color:white;
+font-size:15px;
+cursor:pointer;
+}
+
+button:hover{
+background:#cc2cfd;
+}
+
+#result{
+margin-top:15px;
+text-align:center;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+
+<h2 id="question">Question</h2>
+
+<div class="progress-bar">
+<div class="progress" id="progress"></div>
+</div>
+
+<div id="options"></div>
+
+<p>Score: <span id="score">0</span></p>
+
+<button id="nextBtn" disabled>Next</button>
+<button id="restartBtn" style="display:none;">Restart Quiz</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const questionBank = [
+
+{
+question:"What does HTML stand for?",
+options:["Hyper Text Markup Language","Home Tool Markup Language","Hyperlinks Text Language","Hyper Tool ML"],
+answer:0
+},
+
+{
+question:"Which language is used for styling web pages?",
+options:["HTML","CSS","Java","Python"],
+answer:1
+},
+
+{
+question:"Which is a programming language?",
+options:["HTML","CSS","JavaScript","XML"],
+answer:2
+},
+
+{
+question:"Which tag is used for links?",
+options:["<a>","<link>","<href>","<url>"],
+answer:0
+},
+
+{
+question:"Which company developed JavaScript?",
+options:["Google","Microsoft","Netscape","Apple"],
+answer:2
+},
+
+{
+question:"Which symbol is used for comments in JavaScript?",
+options:["//","#","<!-- -->","**"],
+answer:0
+},
+
+{
+question:"Which HTML tag runs JavaScript?",
+options:["<script>","<js>","<javascript>","<run>"],
+answer:0
+},
+
+{
+question:"Which CSS property changes text color?",
+options:["font-color","text-style","color","background"],
+answer:2
+},
+
+{
+question:"Which keyword declares a variable?",
+options:["var","make","create","int"],
+answer:0
+},
+
+{
+question:"Which method converts JSON to object?",
+options:["JSON.parse()","JSON.stringify()","JSON.convert()","JSON.object()"],
+answer:0
+}
+
+];
+
+let questions=[]
+let currentQuestion=0
+let score=0
+
+const question=document.getElementById("question")
+const options=document.getElementById("options")
+const scoreText=document.getElementById("score")
+const progress=document.getElementById("progress")
+const nextBtn=document.getElementById("nextBtn")
+const restartBtn=document.getElementById("restartBtn")
+const result=document.getElementById("result")
+
+function shuffle(array){
+return array.sort(()=>Math.random()-0.5)
+}
+
+function startQuiz(){
+
+questions=shuffle([...questionBank])
+currentQuestion=0
+score=0
+scoreText.textContent=score
+
+nextBtn.style.display="block"
+restartBtn.style.display="none"
+result.innerHTML=""
+
+loadQuestion()
+
+}
+
+function loadQuestion(){
+
+nextBtn.disabled=true
+
+const q=questions[currentQuestion]
+
+question.textContent=(currentQuestion+1)+". "+q.question
+
+options.innerHTML=""
+
+q.options.forEach((opt,index)=>{
+
+const div=document.createElement("div")
+div.textContent=opt
+div.classList.add("option")
+
+div.onclick=()=>selectAnswer(div,index)
+
+options.appendChild(div)
+
+})
+
+updateProgress()
+
+}
+
+function selectAnswer(element,index){
+
+const correct=questions[currentQuestion].answer
+
+const all=document.querySelectorAll(".option")
+
+all.forEach(o=>o.style.pointerEvents="none")
+
+if(index===correct){
+
+element.classList.add("correct")
+score++
+
+}else{
+
+element.classList.add("incorrect")
+all[correct].classList.add("correct")
+
+}
+
+scoreText.textContent=score
+
+nextBtn.disabled=false
+
+}
+
+function updateProgress(){
+
+let percent=(currentQuestion/questions.length)*100
+progress.style.width=percent+"%"
+
+}
+
+nextBtn.onclick=()=>{
+
+currentQuestion++
+
+if(currentQuestion<questions.length){
+
+loadQuestion()
+
+}else{
+
+showResult()
+
+}
+
+}
+
+function showResult(){
+
+question.style.display="none"
+options.style.display="none"
+nextBtn.style.display="none"
+restartBtn.style.display="block"
+
+progress.style.width="100%"
+
+let percentage=(score/questions.length)*100
+
+result.innerHTML=`
+Quiz Finished!<br>
+Final Score: ${score} / ${questions.length}<br>
+Percentage: ${percentage}%
+`
+
+}
+
+restartBtn.onclick=()=>{
+
+question.style.display="block"
+options.style.display="block"
+
+startQuiz()
+
+}
+
+startQuiz()
+
+</script>
+
+</body>
+</html>
